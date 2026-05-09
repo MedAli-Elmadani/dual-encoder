@@ -15,7 +15,7 @@ import torchvision.transforms as T
 from PIL import Image
 
 import config
-from models.decoder import CaptioningModel, build_tokenizer
+from decoder import CaptioningModel, build_tokenizer
 
 
 # ─────────────────────────────────────────────────────────────────────────────

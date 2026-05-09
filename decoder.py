@@ -21,7 +21,7 @@ from transformers import GPT2LMHeadModel, GPT2Tokenizer
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import config
-from models.dual_encoder import load_image_encoder
+from dual_encoder import load_image_encoder
 
 
 # ─────────────────────────────────────────────────────────────────────────────

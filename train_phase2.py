@@ -24,8 +24,8 @@ from torch.optim.lr_scheduler import CosineAnnealingWarmRestarts
 from tqdm import tqdm
 
 import config
-from data.dataset import build_datasets, collate_phase2
-from models.decoder import CaptioningModel, build_tokenizer
+from dataset import build_datasets, collate_phase2
+from decoder import CaptioningModel, build_tokenizer
 
 
 # ─────────────────────────────────────────────────────────────────────────────

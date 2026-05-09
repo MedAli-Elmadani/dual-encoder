@@ -6,9 +6,9 @@ Dual Encoder (Phase 1) + GPT-2 Decoder (Phase 2) sur Flickr8k.
 import os
 
 # ── Chemins ───────────────────────────────────────────────────────────────────
-DATA_ROOT       = "data/flickr8k"          # dossier contenant Images/ et captions.txt
-IMAGES_DIR      = os.path.join(DATA_ROOT, "Images")
-CAPTIONS_FILE   = os.path.join(DATA_ROOT, "captions.txt")
+DATA_ROOT       = "flickr8K"          # dossier contenant Flicker8k_Dataset/ et Flickr8k.token.txt
+IMAGES_DIR      = os.path.join(DATA_ROOT, "Flicker8k_Dataset")
+CAPTIONS_FILE   = os.path.join(DATA_ROOT, "Flickr8k.token.txt")
 
 CHECKPOINT_DIR  = "checkpoints"
 os.makedirs(CHECKPOINT_DIR, exist_ok=True)

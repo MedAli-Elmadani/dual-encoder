@@ -21,8 +21,8 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 import config
-from data.dataset import build_datasets, load_captions, make_splits, collate_phase2
-from models.decoder import CaptioningModel, build_tokenizer
+from dataset import build_datasets, load_captions, make_splits, collate_phase2
+from decoder import CaptioningModel, build_tokenizer
 
 
 # ─────────────────────────────────────────────────────────────────────────────

@@ -21,8 +21,8 @@ from torch.optim.lr_scheduler import CosineAnnealingLR
 from tqdm import tqdm
 
 import config
-from data.dataset import build_datasets, collate_phase1
-from models.dual_encoder import DualEncoder, contrastive_loss
+from dataset import build_datasets, collate_phase1
+from dual_encoder import DualEncoder, contrastive_loss
 
 
 # ─────────────────────────────────────────────────────────────────────────────

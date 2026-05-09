@@ -63,27 +63,27 @@ def get_transform(split: str):
 def load_captions(captions_file: str) -> dict[str, list[str]]:
     """
     Lit captions.txt et retourne un dict { image_name: [cap1, cap2, ...] }.
-    Compatible avec le format Kaggle (colonne 'image' et 'caption') ainsi
-    qu'avec le format original Flickr8k (image#0\tcaption).
+    Compatible avec le format Flickr8k (image.jpg#0\tcaption) et format Kaggle (CSV).
     """
-    df = pd.read_csv(captions_file)
-
-    # ── Normalisation des noms de colonnes ────────────────────────────────────
-    df.columns = [c.strip().lower() for c in df.columns]
-
-    if "image" in df.columns and "caption" in df.columns:
-        # format Kaggle
-        img_col, cap_col = "image", "caption"
-    elif df.shape[1] >= 2:
-        # fallback : premières deux colonnes
-        img_col, cap_col = df.columns[0], df.columns[1]
-    else:
-        raise ValueError(f"Format inattendu dans {captions_file}")
+    # ── Détection du format ────────────────────────────────────────────────────
+    try:
+        # Essayer format Flickr8k TAB-séparé (image.jpg#0 <TAB> caption)
+        df = pd.read_csv(captions_file, sep="\t", header=None)
+        if df.shape[1] != 2:
+            raise ValueError("Format TAB séparé attendait 2 colonnes")
+        df.columns = ["image", "caption"]
+    except:
+        # Fallback: format CSV Kaggle
+        try:
+            df = pd.read_csv(captions_file)
+            df.columns = [c.strip().lower() for c in df.columns]
+        except:
+            raise ValueError(f"Impossible de lire {captions_file}")
 
     captions = defaultdict(list)
     for _, row in df.iterrows():
-        img_name = str(row[img_col]).strip()
-        caption  = str(row[cap_col]).strip()
+        img_name = str(row["image"]).strip()
+        caption  = str(row["caption"]).strip()
         # Certaines versions ont "image.jpg#0" → on garde juste "image.jpg"
         img_name = img_name.split("#")[0]
         captions[img_name].append(caption)
@@ -101,24 +101,33 @@ def make_splits(
     val_size:   int = config.VAL_SIZE,
     test_size:  int = config.TEST_SIZE,
     seed:       int = config.RANDOM_SEED,
+    images_dir: str = config.IMAGES_DIR,
 ) -> tuple[list[str], list[str], list[str]]:
     """
     Découpe la liste des images uniques en train / val / test.
+    Filtre les images qui n'existent pas physiquement.
     Retourne trois listes de noms de fichiers image.
     """
-    images = sorted(captions.keys())
+    # Filtrer les images qui existent réellement
+    existing_images = []
+    for img_name in sorted(captions.keys()):
+        img_path = os.path.join(images_dir, img_name)
+        if os.path.exists(img_path):
+            existing_images.append(img_name)
+    
     random.seed(seed)
-    random.shuffle(images)
+    random.shuffle(existing_images)
 
-    n = len(images)
+    n = len(existing_images)
+    print(f"✓ {n} images trouvées (filtrées par existence physique)")
     assert train_size + val_size + test_size <= n, (
         f"Le dataset contient seulement {n} images uniques ; "
         f"splits demandés = {train_size}+{val_size}+{test_size}={train_size+val_size+test_size}"
     )
 
-    train_imgs = images[:train_size]
-    val_imgs   = images[train_size : train_size + val_size]
-    test_imgs  = images[train_size + val_size : train_size + val_size + test_size]
+    train_imgs = existing_images[:train_size]
+    val_imgs   = existing_images[train_size : train_size + val_size]
+    test_imgs  = existing_images[train_size + val_size : train_size + val_size + test_size]
     return train_imgs, val_imgs, test_imgs
 
 
